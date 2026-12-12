@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>مرتب الأصناف لإكسل</title>
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="مرتب إكسل" />
+  <meta name="theme-color" content="#107c41" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-top">
+      <div>
+        <h1>مرتب الأصناف لإكسل</h1>
+        <p class="subtitle">3 ملفات إكسل: الأولى • المحذوفة • النهائية بعد الحذف</p>
+      </div>
+      <span id="offlineBadge" class="badge badge-warn">جاري الفحص...</span>
+    </div>
+    <button id="cacheOfflineBtn" class="btn btn-outline-light btn-sm" type="button">
+      تجهيز العمل بدون إنترنت (أول مرة فقط)
+    </button>
+  </header>
+
+  <main class="container">
+    <!-- Step 1: First Images -> Excel 1 -->
+    <section class="card">
+      <div class="card-header">
+        <span class="step-num">1</span>
+        <div class="flex-1">
+          <h2>الأصناف الأولى (<span id="list1Count">0</span>)</h2>
+          <p class="hint">ارفع صور الأصناف الأولى لترتيبها أبجدياً وتصدير ملفها</p>
+        </div>
+        <button id="clear1Btn" class="btn btn-ghost-danger btn-sm" type="button">مسح</button>
+      </div>
+
+      <div class="controls-row">
+        <label for="langSelect">لغة الصور:</label>
+        <select id="langSelect" class="select-input">
+          <option value="eng">إنجليزي فقط (الأدق للأدوية)</option>
+          <option value="ara">عربي فقط</option>
+          <option value="ara+eng" selected>عربي + إنجليزي</option>
+        </select>
+      </div>
+
+      <div class="opts-box">
+        <label class="opt"><input id="optStripLeading" type="checkbox" /> حذف أرقام التسلسل من بداية السطر</label>
+        <label class="opt"><input id="optStripTrailing" type="checkbox" /> حذف الأرقام/الأسعار الزائدة من نهاية السطر</label>
+        <label class="opt"><input id="optFuzzy" type="checkbox" /> مطابقة تقريبية عند الحذف (تتحمل أخطاء القراءة)</label>
+      </div>
+
+      <label id="step1Label" class="file-btn btn-primary" for="step1Input">
+        اختيار صور الأصناف الأولى
+        <input id="step1Input" type="file" accept="image/*" multiple hidden />
+      </label>
+
+      <div id="step1Progress" class="progress-box hidden">
+        <div class="progress-text" id="step1ProgressText">جاري معالجة الصور...</div>
+        <div class="progress-bar"><div class="progress-fill" id="step1ProgressFill"></div></div>
+      </div>
+
+      <div class="manual-add-row">
+        <textarea id="manual1Input" rows="1" class="text-input" placeholder="إضافة صنف (أو الصق عدة أسطر)..."></textarea>
+        <button id="manual1Btn" class="btn btn-secondary" type="button">إضافة</button>
+      </div>
+
+      <ul id="list1El" class="items-list"></ul>
+      <p id="empty1" class="empty-state">لا توجد أصناف في القائمة الأولى بعد.</p>
+
+      <button id="export1Btn" class="btn btn-excel-outline" type="button" disabled>
+        1. تحميل إكسل الأصناف الأولى (.xlsx)
+      </button>
+    </section>
+
+    <!-- Step 2: Second Images (Arabic) -> Excel 2 -->
+    <section class="card">
+      <div class="card-header">
+        <span class="step-num step-num-red">2</span>
+        <div class="flex-1">
+          <h2>أصناف الحذف — الصور الثانية (<span id="list2Count">0</span>)</h2>
+          <p class="hint">ارفع الصور الثانية بالعربي لتجهيز ملفها وحذفها من الأولى</p>
+        </div>
+        <button id="clear2Btn" class="btn btn-ghost-danger btn-sm" type="button">مسح</button>
+      </div>
+
+      <label id="step2Label" class="file-btn btn-danger-outline" for="step2Input">
+        اختيار صور الحذف (بالعربي)
+        <input id="step2Input" type="file" accept="image/*" multiple hidden />
+      </label>
+
+      <div id="step2Progress" class="progress-box hidden">
+        <div class="progress-text" id="step2ProgressText">جاري قراءة صور الحذف...</div>
+        <div class="progress-bar"><div class="progress-fill progress-fill-red" id="step2ProgressFill"></div></div>
+      </div>
+
+      <div class="manual-add-row">
+        <textarea id="manual2Input" rows="1" class="text-input" placeholder="إضافة صنف للحذف (أو الصق عدة أسطر)..."></textarea>
+        <button id="manual2Btn" class="btn btn-secondary" type="button">إضافة</button>
+      </div>
+
+      <ul id="list2El" class="items-list"></ul>
+      <p id="empty2" class="empty-state">لا توجد أصناف في قائمة الحذف بعد.</p>
+
+      <button id="export2Btn" class="btn btn-danger-soft" type="button" disabled>
+        2. تحميل إكسل الأصناف المحذوفة (.xlsx)
+      </button>
+    </section>
+
+    <!-- Step 3: Final After Subtraction -> Excel 3 -->
+    <section class="card card-final">
+      <div class="card-header">
+        <span class="step-num">3</span>
+        <div class="flex-1">
+          <h2>القائمة النهائية بعد الحذف (<span id="finalCount">0</span>)</h2>
+          <p class="hint" id="finalSummary">الأصناف المتبقية بعد حذف المتكرر وأصناف الصور الثانية</p>
+        </div>
+      </div>
+
+      <details id="removedDetails" class="removed-details hidden">
+        <summary>الأصناف التي حُذفت من الأولى (<span id="removedCount">0</span>)</summary>
+        <ul id="removedListEl" class="items-list"></ul>
+      </details>
+
+      <ul id="finalListEl" class="items-list"></ul>
+      <p id="emptyFinal" class="empty-state">ستظهر النتيجة النهائية هنا تلقائياً.</p>
+
+      <button id="export3Btn" class="btn btn-excel" type="button" disabled>
+        3. تحميل إكسل النهائي بعد الحذف (.xlsx)
+      </button>
+      <button id="exportAllBtn" class="btn btn-primary" type="button" disabled style="margin-top:10px">
+        تحميل الملفات الثلاثة معاً
+      </button>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
